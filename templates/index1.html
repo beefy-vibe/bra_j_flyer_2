@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardware Flyer Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: #ccc;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area.dragover .upload-icon {
+            color: #667eea;
+            transform: scale(1.2);
+        }
+
+        .upload-text {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .upload-subtext {
+            color: #999;
+            font-size: 1rem;
+            margin-bottom: 25px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .select-files-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .select-files-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .uploaded-files {
+            margin-top: 40px;
+            display: none;
+        }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .file-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .file-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .file-preview {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background: #f8f9fa;
+        }
+
+        .file-info {
+            padding: 15px;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+
+        .file-size {
+            color: #7f8c8d;
+            font-size: 0.8rem;
+        }
+
+        .controls {
+            margin-top: 30px;
+            display: none;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .file-count {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Hardware Flyer Generator</h1>
+            <p>Upload your hardware item photos to create professional advertising flyers</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">Drop your images here</div>
+                <div class="upload-subtext">or click to select files (PNG, JPG, JPEG, GIF, BMP, TIFF, WebP)</div>
+                <button class="select-files-btn" onclick="document.getElementById('fileInput').click()">
+                    Select Files
+                </button>
+                <input type="file" id="fileInput" class="file-input" multiple accept="image/*">
+            </div>
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="status-message" id="statusMessage"></div>
+
+            <div class="uploaded-files" id="uploadedFiles">
+                <div class="file-count" id="fileCount">0 files uploaded</div>
+                <div class="files-grid" id="filesGrid"></div>
+                
+                <div class="controls" id="controls">
+                    <button class="btn btn-primary" id="identifyBtn">
+                        🔍 Identify Items
+                    </button>
+                    <button class="btn btn-secondary" id="clearBtn">
+                        🗑️ Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const uploadedFiles = document.getElementById('uploadedFiles');
+        const filesGrid = document.getElementById('filesGrid');
+        const statusMessage = document.getElementById('statusMessage');
+        const fileCount = document.getElementById('fileCount');
+        const controls = document.getElementById('controls');
+        const identifyBtn = document.getElementById('identifyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        let uploadedFilesList = [];
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            handleFiles(files);
+        });
+
+        // Click to select files
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            handleFiles(files);
+        });
+
+        // Handle file uploads
+        function handleFiles(files) {
+            if (files.length === 0) return;
+
+            const formData = new FormData();
+            files.forEach(file => {
+                formData.append('files', file);
+            });
+
+            showProgress();
+            uploadFiles(formData);
+        }
+
+        function uploadFiles(formData) {
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideProgress();
+                
+                if (data.success) {
+                    uploadedFilesList = uploadedFilesList.concat(data.uploaded_files);
+                    displayUploadedFiles();
+                    showStatus(`Successfully uploaded ${data.total_uploaded} files!`, 'success');
+                    
+                    if (data.errors.length > 0) {
+                        showStatus(`Some files had errors: ${data.errors.join(', ')}`, 'error');
+                    }
+                } else {
+                    showStatus('Upload failed: ' + data.errors.join(', '), 'error');
+                }
+            })
+            .catch(error => {
+                hideProgress();
+                showStatus('Upload error: ' + error.message, 'error');
+            });
+        }
+
+        function displayUploadedFiles() {
+            if (uploadedFilesList.length === 0) {
+                uploadedFiles.style.display = 'none';
+                return;
+            }
+
+            uploadedFiles.style.display = 'block';
+            controls.style.display = 'flex';
+            fileCount.textContent = `${uploadedFilesList.length} files uploaded`;
+
+            filesGrid.innerHTML = '';
+            uploadedFilesList.forEach(file => {
+                const fileCard = createFileCard(file);
+                filesGrid.appendChild(fileCard);
+            });
+        }
+
+        function createFileCard(file) {
+            const card = document.createElement('div');
+            card.className = 'file-card';
+            
+            const fileUrl = `/uploads/${file.stored_name}`;
+            
+            card.innerHTML = `
+                <img src="${fileUrl}" alt="${file.original_name}" class="file-preview" 
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="file-info">
+                    <div class="file-name">${file.original_name}</div>
+                    <div class="file-size">Uploaded</div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function showProgress() {
+            progressContainer.style.display = 'block';
+            progressFill.style.width = '0%';
+            
+            // Simulate progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 30;
+                if (progress >= 90) {
+                    progress = 90;
+                    clearInterval(interval);
+                }
+                progressFill.style.width = progress + '%';
+            }, 200);
+        }
+
+        function hideProgress() {
+            progressFill.style.width = '100%';
+            setTimeout(() => {
+                progressContainer.style.display = 'none';
+                progressFill.style.width = '0%';
+            }, 500);
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message status-${type}`;
+            statusMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Clear all files
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all uploaded files?')) {
+                fetch('/clear')
+                .then(response => response.json())
+                .then(data => {
+                    uploadedFilesList = [];
+                    displayUploadedFiles();
+                    showStatus('All files cleared successfully!', 'success');
+                })
+                .catch(error => {
+                    showStatus('Error clearing files: ' + error.message, 'error');
+                });
+            }
+        });
+
+        // Identify items (placeholder for next step)
+        identifyBtn.addEventListener('click', () => {
+            identifyBtn.innerHTML = '<span class="loading"></span>Identifying Items...';
+            identifyBtn.disabled = true;
+            
+            // This will be implemented in the next step with OpenAI API
+            setTimeout(() => {
+                identifyBtn.innerHTML = '🔍 Identify Items';
+                identifyBtn.disabled = false;
+                showStatus('Item identification will be implemented in the next step!', 'success');
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

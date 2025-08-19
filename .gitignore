@@ -1,0 +1,33 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment variables
+.env
+
+# Generated files
+uploads/*
+generated_flyers/*
+debug_detected_boxes.png
+
+# OS files
+.DS_Store
+.ropeproject/
+
+# Keep empty directories
+!uploads/.gitkeep
+!generated_flyers/.gitkeep
+PAT.txt
+PAT.txt
+
+# Security - prevent token files
+PAT.txt
+*.token
+*token*
+*secret*
+*key*.txt
+*.pat
